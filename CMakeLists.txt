@@ -489,6 +489,16 @@ if(WarpX_PYTHON)
     add_dependencies(pyWarpX_python_sources pyWarpX_${WarpX_DIMS_LAST})
 endif()
 
+# BEGIN RREA AMREX OVERLAY
+set(RREA_AMREX_OVERLAY "" CACHE PATH "Path to native_amrex_rrea overlay")
+if(RREA_AMREX_OVERLAY)
+    if(RREA_AMREX_BUILD_TESTS)
+        enable_testing()
+    endif()
+    add_subdirectory(${RREA_AMREX_OVERLAY} ${CMAKE_BINARY_DIR}/rrea_amrex_overlay)
+endif()
+# END RREA AMREX OVERLAY
+
 add_subdirectory(Source/ablastr)
 
 if(WarpX_LIB)
@@ -498,6 +508,13 @@ if(WarpX_LIB)
     add_subdirectory(Source/EmbeddedBoundary)
     add_subdirectory(Source/Evolve)
     add_subdirectory(Source/FieldSolver)
+    # BEGIN RREA AMREX OVERLAY
+    if(RREA_AMREX_OVERLAY)
+        add_subdirectory(
+            ${RREA_AMREX_OVERLAY}/warpx_overlay/Source/Rrea
+            ${CMAKE_BINARY_DIR}/rrea_warpx_overlay)
+    endif()
+    # END RREA AMREX OVERLAY
     add_subdirectory(Source/Filter)
     add_subdirectory(Source/Fluids)
     add_subdirectory(Source/Initialization)

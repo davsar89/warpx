@@ -11,9 +11,18 @@
 #include "Fields.H"
 #include "WarpX.H"
 
+#ifdef WARPX_RREA
+#include "RreaWarpXCoupling.H"
+#endif
+
 #include <ablastr/profiler/ProfilerWrapper.H>
 
-void WarpX::ComputeSpaceChargeField (bool const reset_fields)
+void WarpX::ComputeSpaceChargeField (
+    bool const reset_fields
+#ifdef WARPX_RREA
+    , rrea::warpx::SpaceChargeSolvePurpose const purpose
+#endif
+)
 {
     ABLASTR_PROFILE("WarpX::ComputeSpaceChargeField");
     using ablastr::fields::Direction;
@@ -29,6 +38,15 @@ void WarpX::ComputeSpaceChargeField (bool const reset_fields)
             }
         }
     }
+
+    // BEGIN RREA HOOK
+#ifdef WARPX_RREA
+    if (rrea::warpx::RreaWarpXCoupling::GetInstance().BeforeFieldSolve(
+            *this, getdt(0), getistep(0), gett_new(0), purpose)) {
+        return;
+    }
+#endif
+    // END RREA HOOK
 
     m_electrostatic_solver->ComputeSpaceChargeField(
         m_fields, *mypc, myfl.get(), max_level );

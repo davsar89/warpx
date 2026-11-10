@@ -10,6 +10,10 @@
  */
 #include "WarpX.H"
 
+#ifdef WARPX_RREA
+#include "RreaWarpXCoupling.H"
+#endif
+
 #include "BoundaryConditions/PML.H"
 #include "Diagnostics/MultiDiagnostics.H"
 #include "Diagnostics/ReducedDiags/MultiReducedDiags.H"
@@ -231,8 +235,23 @@ WarpX::Evolve (int numsteps)
         // perform particle injection
         ExecutePythonCallback("particleinjection");
 
+        // BEGIN RREA HOOK
+#ifdef WARPX_RREA
+        rrea::warpx::RreaWarpXCoupling::GetInstance().InjectScheduledSeeds(
+            *this, step, cur_time, dt[0]);
+#endif
+        // END RREA HOOK
+
         // perform collisions and advance fields and particles by one time step
+#ifdef WARPX_RREA
+        rrea::warpx::RreaWarpXCoupling::GetInstance().CaptureRreaPositionsBeforePush(
+            *this, step);
+#endif
         OneStep(cur_time, dt[0], step);
+#ifdef WARPX_RREA
+        rrea::warpx::RreaWarpXCoupling::GetInstance().AfterParticlePushBeforeBoundaries(
+            *this, step, cur_time, dt[0]);
+#endif
 
         // Resample particles
         // +1 is necessary here because value of step seen by user (first step is 1) is different than
@@ -300,7 +319,13 @@ WarpX::Evolve (int numsteps)
                 // positions are next pushed) so that the particles do not deposit out of bounds
                 // and so that the fields are at the correct time in the output.
                 bool const reset_fields = true;
+#ifdef WARPX_RREA
+                ComputeSpaceChargeField(
+                    reset_fields,
+                    rrea::warpx::SpaceChargeSolvePurpose::Evolution );
+#else
                 ComputeSpaceChargeField( reset_fields );
+#endif
                 if (electrostatic_solver_id == ElectrostaticSolverAlgo::LabFrameElectroMagnetostatic) {
                     // Call Magnetostatic Solver to solve for the vector potential A and compute the
                     // B field.  Time varying A contribution to E field is neglected.

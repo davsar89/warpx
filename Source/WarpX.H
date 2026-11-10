@@ -82,6 +82,12 @@
 #include <variant>
 #include <vector>
 
+#ifdef WARPX_RREA
+namespace rrea::warpx {
+enum class SpaceChargeSolvePurpose;
+}
+#endif
+
 class WARPX_EXPORT WarpX
     : public amrex::AmrCore
 {
@@ -804,7 +810,12 @@ public:
     [[nodiscard]] amrex::IntVect get_numprocs() const {return numprocs;}
 
     /** Electrostatic solve call */
-    void ComputeSpaceChargeField (bool reset_fields);
+    void ComputeSpaceChargeField (
+        bool reset_fields
+#ifdef WARPX_RREA
+        , rrea::warpx::SpaceChargeSolvePurpose purpose
+#endif
+    );
 
     // Magnetostatic Solver Interface
     MagnetostaticSolver::VectorPoissonBoundaryHandler m_vector_poisson_boundary_handler;

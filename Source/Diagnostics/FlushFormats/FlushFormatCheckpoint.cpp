@@ -11,6 +11,10 @@
 #include "Utils/TextMsg.H"
 #include "WarpX.H"
 
+#ifdef WARPX_RREA
+#include "RreaWarpXCoupling.H"
+#endif
+
 #include <ablastr/fields/MultiFabRegister.H>
 #include <ablastr/profiler/ProfilerWrapper.H>
 
@@ -192,6 +196,13 @@ FlushFormatCheckpoint::WriteToFile (
     WriteDMaps(checkpointname, nlev);
 
     WriteReducedDiagsData(checkpointname);
+
+    // BEGIN RREA HOOK
+#ifdef WARPX_RREA
+    rrea::warpx::RreaWarpXCoupling::GetInstance().WriteCheckpoint(checkpointname);
+#endif
+    // END RREA HOOK
+
 
     VisMF::SetHeaderVersion(current_version);
 

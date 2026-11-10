@@ -10,6 +10,10 @@
 
 #include "WarpX.H"
 
+#ifdef WARPX_RREA
+#include "RreaWarpXCoupling.H"
+#endif
+
 
 #include "BoundaryConditions/PML.H"
 #if (defined WARPX_DIM_RZ) && (defined WARPX_USE_FFT)
@@ -424,5 +428,11 @@ WarpX::InitFromCheckpoint ()
         m_implicit_solver->Define(this, /*from_restart=*/true);
         m_implicit_solver->CreateParticleAttributes();
     }
+
+    // BEGIN RREA HOOK
+#ifdef WARPX_RREA
+    rrea::warpx::RreaWarpXCoupling::GetInstance().ReadCheckpoint(restart_chkfile);
+#endif
+    // END RREA HOOK
 
 }

@@ -10,6 +10,10 @@
  */
 #include "WarpX.H"
 
+#ifdef WARPX_RREA
+#include "RreaWarpXCoupling.H"
+#endif
+
 #include "BoundaryConditions/PML.H"
 #if (defined WARPX_DIM_RZ) && (defined WARPX_USE_FFT)
 #   include "BoundaryConditions/PML_RZ.H"
@@ -901,7 +905,13 @@ WarpX::InitData ()
             && WarpX::electromagnetic_solver_id != ElectromagneticSolverAlgo::HybridPIC)
         {
             bool const reset_fields = false; // Do not erase previous user-specified values on the grid
+#ifdef WARPX_RREA
+            ComputeSpaceChargeField(
+                reset_fields,
+                rrea::warpx::SpaceChargeSolvePurpose::Initialization);
+#else
             ComputeSpaceChargeField(reset_fields);
+#endif
             if (electrostatic_solver_id == ElectrostaticSolverAlgo::LabFrameElectroMagnetostatic) {
                 ComputeMagnetostaticField();
             }
