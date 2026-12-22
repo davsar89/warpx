@@ -217,9 +217,11 @@ WarpXParticleContainer::AddNParticles (int /*lev*/, long n,
         }
     }
 
-    //  Add to grid 0 and tile 0
-    // Redistribute() will move them to proper places.
-    auto& particle_tile = DefineAndReturnParticleTile(0, 0, 0);
+    // RREA: add to grid 0 and tile 0 of a temporary container, whose Redistribute()
+    // moves only the new particles to their proper places, not the whole species.
+    auto added = make_alike<>();
+    added.SetArena(arena());
+    auto& particle_tile = added.DefineAndReturnParticleTile(0, 0, 0);
 
     using PinnedTile = typename ContainerLike<amrex::PolymorphicArenaAllocator>::ParticleTileType;
     PinnedTile pinned_tile;
@@ -338,7 +340,8 @@ WarpXParticleContainer::AddNParticles (int /*lev*/, long n,
     }
 
     // Move particles to their appropriate tiles
-    Redistribute();
+    added.Redistribute();
+    addParticles(added, true);
 
     // Remove particles that are inside the embedded boundaries
 #ifdef AMREX_USE_EB
